@@ -31,3 +31,13 @@ The local Python heritage suite (six test methods, including 28 classification e
 | Total | 81418 | 6668 | 73688 | 1062 |
 
 SQLite integrity_check returned ok; all 6668 stored rows have status=review, and publishable=false. No release, Android modifications, or raw data uploads. These are candidate records, not deduplicated discoveries. The next gate is to verify the GVA CRS against official metadata and then review the candidates and cross-reference OSM. Icon backlog remains pending.
+
+## GVA coordinate audit (provisional, 2026-12-01)
+
+
+Source CSV SHA-256: 7fdfa9977c79ee19d1cfc4c04d66062a842f052a08192519e990e5b0960b. All 5352 geometries are POINT and transform successfully using candidate EPSG:25830 to EPSG:4326 with always_xy=True. Bounds longitude -1.522402 to 0.514211, latitude 37.863168 to 40.731605; zero outside broad screening rectangle [-2,1] x [37.7,41]. Maximum forward/inverse round-trip discrepancy 2.8e-9 m (numerical consistency only, not positional accuracy). ICV official general cartography uses ETRS89 UTM zone 30, but exact BRL CSV CRS metadata/WFS capabilities could not be retrieved. Do NOT treat this as definitive CRS certification or municipal boundary validation.
+
+Official dataset: https://dadesobertes.gva.es/es/dataset/inventario-general-del-patrimonio-cultural-valenciano-seccion-2-bienes-de-relevancia-local-brl
+General cartography CRS corroboration: https://dadesobertes.gva.es/es/dataset/cartografia-oficial-de-la-comunitat-valenciana-a-escala-1-25-000-del-institut-cartografic-valen
+
+Local experimental run with --gva-epsg 25830: 6668 IGN + 1062 GVA = 7730 candidates, all review; no invalid coordinates or duplicate source IDs reported among accepted candidates. SQLite integrity_check ok, publishable=false, six unit tests passed. No raw inventory or database uploaded. Keep GVA provisional until exact source CRS is independently verified. Cross-source/OSM deduplication, access/sensitivity review, licensing and Android icon work remain pending.
