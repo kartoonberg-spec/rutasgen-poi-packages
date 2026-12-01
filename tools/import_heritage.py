@@ -6,46 +6,10 @@ import json
 import math
 import re
 import sqlite3
-import unicodedata
 from collections import Counter
 from pathlib import Path
 
-def norm(value):
-    return "".join(c for c in unicodedata.normalize("NFKD", value or "")
-                   if not unicodedata.combining(c)).casefold().strip()
-
-def classify(kind, name, source):
-    k, n = norm(kind), norm(name)
-    if source == "ign" and k not in {
-        "monumento", "restos arqueologicos", "fortaleza/castillo",
-        "muralla", "conjunto historico", "acueducto", "otros cultura-ocio"
-    }:
-        return None
-    if "entorno de proteccion" in n:
-        return None
-    if re.search(r"\b(dolmen(?:es)?|menhir(?:es)?|megalit\w+)\b", n):
-        return "megalitos"
-    if re.search(r"\b(arte rupestre|pinturas? rupestres?|grabados? rupestres?)\b", n):
-        return "arte_rupestre"
-    if re.search(r"\b(ruinas romanas|villa romana|termas romanas|teatro romano)\b", n):
-        return "ruinas_romanas"
-    if re.search(r"\b(torre de vigilancia|torre vigia|torre de defensa|torre defensiva|atalaya)\b", n) or "torres defensivas" in k:
-        return "torres"
-    if "refugios de guerra" in k or re.search(r"\b(refugio antiaereo|refugio de guerra)\b", n):
-        return "refugios_historicos"
-    if re.search(r"\b(poblado abandonado|pueblo abandonado|despoblado|despoblat)\b", n):
-        return "poblados_abandonados"
-    if "acueducto" in k or re.search(r"\b(acueducto|aqueducte)\b", n):
-        return "acueductos"
-    if "molinos" in k or re.search(r"\b(molino|moli|molino de viento)\b", n):
-        return "molinos"
-    if "ermitas" in k or re.search(r"\b(ermita|ermitage)\b", n):
-        return "ermitas"
-    if k == "fortaleza/castillo" or "castillos" in k or "fortificaciones" in k and "trincheras" not in k or re.search(r"\b(castillo|castell|fortaleza)\b", n):
-        return "castillos"
-    if "arqueolog" in k:
-        return "yacimientos"
-    return None
+from heritage_classifier import classify, norm
 
 def coordinates(row, source, transformer=None):
     if source == "ign":
