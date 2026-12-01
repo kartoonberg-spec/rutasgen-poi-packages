@@ -16,3 +16,18 @@ The GVA adapter requires an explicitly verified CRS (`--gva-epsg`) and pyproj in
 ## Android icon backlog
 
 Review existing icons before adding distinct assets for megaliths, rock art, abandoned settlements, historic mills, historic shelters, aqueducts, Roman ruins and watchtowers. UNESCO should be evaluated as an additional designation rather than a second discovery. Maintain map legibility, clustering, filters, legend and existing XP semantics; do not modify Android until data categories are validated. These are proposed tasks, not completed features.
+
+## Conservative classifier validation (v2)
+
+Code commit: b44a276. Official specific types take precedence, name rules match the beginning of the object label, and broad archaeological types retain their general category when a subtype is uncertain. Generic fortifications and unrelated GVA types are not automatically promoted to castles. Trincheras and almazaras remain outside the selected categories. This intentionally trades recall for precision: some genuine subtypes (e.g. necropolis megalitica and estacion de arte rupestre) fall back to archaeological sites; other legitimate complex-name records need manual review. UNESCO remains pending authoritative designation data.
+
+The local Python heritage suite (six test methods, including 28 classification examples and an unknown-source regression, plus the original importer tests) passed. Local Git blob hashes matched the four repository source/test files. Actual staging run with all three CSVs and without a GVA CRS override:
+
+| Input | Rows | Accepted for review | Excluded by rules | Pending CRS |
+|---|---:|---:|---:|---:|
+| IGN Cultura y ocio | 68251 | 6547 | 61704 | 0 |
+| IGN Construcciones | 7815 | 121 | 7694 | 0 |
+| GVA 22_IGPCV | 5352 | 0 | 4290 | 1062 |
+| Total | 81418 | 6668 | 73688 | 1062 |
+
+SQLite integrity_check returned ok; all 6668 stored rows have status=review, and publishable=false. No release, Android modifications, or raw data uploads. These are candidate records, not deduplicated discoveries. The next gate is to verify the GVA CRS against official metadata and then review the candidates and cross-reference OSM. Icon backlog remains pending.
